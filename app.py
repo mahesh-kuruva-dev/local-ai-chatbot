@@ -121,22 +121,14 @@ if user_prompt:
                 GROQ_URL,
                 headers=headers,
                 json=payload,
-                stream=True,
+                stream=False,
                 timeout=120
             ) as response:
                 response.raise_for_status()
-                for line in response.iter_lines(decode_unicode=True):
-                    if not line:
-                        continue
-                    if line.startswith("data: "):
-                        data = line[len("data: "):]
-                        if data.strip() == "[DONE]":
-                            break
-                        chunk = json.loads(data)
-                        content = chunk.get("choices", [{}])[0].get("delta", {}).get("content")
-                        if content:
-                            full_response += content
-                            response_placeholder.markdown(full_response + "▌")
+                
+                result = response.json()
+                full_response = result["choices"][0]["message"]["content"]
+                response_placeholder.markdown(full_response)
 
             response_placeholder.markdown(full_response or "The model returned an empty response.")
 
